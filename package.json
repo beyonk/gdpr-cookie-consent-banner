@@ -4,6 +4,14 @@
   "description": "GDPR Cookie Consent Banner for Svelte/Kit",
   "author": "Antony MacKenzie-Jones",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beyonk/gdpr-cookie-consent-banner.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "main": "src/lib/index.js",
   "scripts": {
     "dev": "vite dev --host",
@@ -60,7 +68,6 @@
     "js-cookie": "^3.0.5",
     "uid": "1"
   },
-  "repository": "https://github.com/beyonk/gdpr-cookie-consent-banner.git",
   "devEngines": {
     "runtime": {
       "name": "node",
