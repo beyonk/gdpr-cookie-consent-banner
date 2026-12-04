@@ -9,8 +9,7 @@
     "url": "git+https://github.com/beyonk/gdpr-cookie-consent-banner.git"
   },
   "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org"
+    "access": "public"
   },
   "main": "src/lib/index.js",
   "scripts": {
