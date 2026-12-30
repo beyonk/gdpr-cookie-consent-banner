@@ -48,7 +48,7 @@ Tap into either [unpkg](https://unpkg.com) or [jsdelivr](https://jsdelivr.net):
 ```html
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner/dist/index.js"
+  src="https://cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner@16/dist/index.js"
 ></script>
 ```
 
@@ -79,12 +79,12 @@ Use the custom HTML element `cookie-consent-banner`:
 <!-- optional, you can also define your own styles, or override the provided ones -->
 <link
   rel="stylesheet"
-  href="//cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner/src/lib/banner.css"
+  href="//cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner@16/src/lib/banner.css"
  />
 
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner/dist/index.js"
+  src="https://cdn.jsdelivr.net/npm/@beyonk/gdpr-cookie-consent-banner@16/dist/index.js"
 ></script>
 
 <cookie-consent-banner cookie-name="foo" description="bar"></cookie-consent-banner>
