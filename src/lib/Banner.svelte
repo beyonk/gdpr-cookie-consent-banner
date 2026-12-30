@@ -159,8 +159,7 @@
   }
 
   function removeCookie () {
-    const { path } = cookieConfig
-    Cookies.remove(cookieName, Object.assign({}, path ? { path } : {}))
+    Cookies.remove(cookieName, Object.assign({}, defaults, cookieConfig))
   }
 
   function execute (chosen) {
