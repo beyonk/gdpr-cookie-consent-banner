@@ -52,13 +52,11 @@ function savedChoices () {
 
 beforeEach(() => {
   Element.prototype.animate = finishImmediately
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
   delete Element.prototype.animate
-  vi.restoreAllMocks()
   Cookies.remove(cookieName, { domain: 'example.com' })
   Cookies.remove(cookieName)
 })
@@ -97,23 +95,6 @@ describe('boolean attributes', () => {
       banner: page.banner() !== null,
       rejectButton: page.rejectButton() !== null
     }).toEqual(expected)
-    expect(console.warn).not.toHaveBeenCalled()
-  })
-
-  test.each([
-    { attribute: 'show-edit-icon', advice: 'Use hide-edit-icon' },
-    { attribute: 'visible', advice: 'Use hide-banner' },
-    { attribute: 'can-reject-cookies', advice: 'Remove the attribute' },
-    { attribute: 'hide-edit-icon', advice: 'Remove the attribute' },
-    { attribute: 'hide-banner', advice: 'Remove the attribute' }
-  ])('$attribute="false" logs a warning', async ({ attribute, advice }) => {
-    await mountBanner({ [attribute]: 'false' })
-    expect(console.warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(advice))
-  })
-
-  test('a text attribute of "false" does not log a warning', async () => {
-    await mountBanner({ heading: 'false' })
-    expect(console.warn).not.toHaveBeenCalled()
   })
 })
 

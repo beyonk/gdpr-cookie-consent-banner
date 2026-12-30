@@ -1,7 +1,3 @@
-<script module>
-  import { warnOnFalseStrings } from './boolean-attributes.js'
-</script>
-
 <svelte:options
   customElement={{
     tag: 'cookie-consent-banner',
@@ -22,8 +18,7 @@
       cookieConfig: { attribute: 'cookie-config', type: 'Object' },
       shown: { attribute: 'shown', type: 'Boolean' },
       choices: { attribute: 'choices', type: 'Object' }
-    },
-    extend: warnOnFalseStrings
+    }
   }}
 />
 
