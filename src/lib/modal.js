@@ -1,6 +1,5 @@
-function modal (node, close) {
+function modal (node, { opener, close }) {
   const root = node.getRootNode()
-  const opener = root.activeElement
 
   function focusable () {
     return [ ...node.querySelectorAll('input:not(:disabled), button') ]

@@ -25,7 +25,6 @@ async function mountBanner (attributes = {}) {
     editIcon: () => find('.cookieConsentToggle'),
     banner: () => find('.cookieConsentWrapper'),
     rejectButton: () => find('[part~="button--reject"]'),
-    acceptButton: () => find('[part~="button--accept"]'),
     settingsButton: () => find('[part~="button--settings"]'),
     closeButton: () => find('[part~="button--close"]'),
     settings: () => find('[role="dialog"]'),
@@ -36,7 +35,6 @@ async function mountBanner (attributes = {}) {
 
 async function openSettings (attributes) {
   const page = await mountBanner(attributes)
-  page.settingsButton().focus()
   page.settingsButton().click()
   await vi.waitFor(() => expect(page.settings()).not.toBeNull())
   return page
@@ -44,10 +42,6 @@ async function openSettings (attributes) {
 
 function press (target, key, options = {}) {
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }))
-}
-
-function savedChoices () {
-  return JSON.parse(atob(Cookies.get(cookieName))).choices
 }
 
 beforeEach(() => {
@@ -130,31 +124,16 @@ describe('when the banner is hidden', () => {
 })
 
 describe('when choices change after the banner has loaded', () => {
-  const choices = JSON.stringify({ tracking: { label: 'Adverts', description: 'Shows adverts', value: false } })
-
-  test('shows the new choices', async () => {
-    const page = await openSettings()
-    page.element.setAttribute('choices', choices)
-    await vi.waitFor(() => expect(page.settings().textContent).toContain('Adverts'))
-    expect(page.checkbox('tracking').checked).toBe(false)
-  })
-
-  test('saves the new choices when accepted', async () => {
+  test('keeps the consent of a returning visitor', async () => {
+    const consent = btoa(JSON.stringify({ choices: { necessary: true, tracking: false, analytics: false, marketing: false } }))
+    Cookies.set(cookieName, consent)
     const page = await mountBanner()
-    page.element.setAttribute('choices', choices)
-    await vi.waitFor(() => expect(page.acceptButton().textContent).toContain('Accept selected'))
-    page.acceptButton().click()
-    expect(savedChoices()).toEqual({ necessary: true, tracking: false, analytics: true, marketing: true })
-  })
 
-  test('keeps what the user has already selected', async () => {
-    const page = await openSettings()
-    page.checkbox('analytics').click()
-    page.element.setAttribute('choices', choices)
-    await vi.waitFor(() => expect(page.settings().textContent).toContain('Adverts'))
-    expect(page.checkbox('analytics').checked).toBe(false)
-    page.acceptButton().click()
-    expect(savedChoices()).toEqual({ necessary: true, tracking: false, analytics: false, marketing: true })
+    page.element.setAttribute('choices', JSON.stringify({ social: { label: 'Social', description: 'Social media', value: true } }))
+    await new Promise(resolve => setTimeout(resolve))
+
+    expect(page.banner()).toBeNull()
+    expect(Cookies.get(cookieName)).toBe(consent)
   })
 })
 
@@ -176,7 +155,7 @@ describe('settings dialog accessibility', () => {
     expect(page.focused()).toBe(page.settings())
   })
 
-  test('closes with Escape and returns focus to the settings button', async () => {
+  test('closes with Escape and returns focus to the settings button, even if clicking did not focus it', async () => {
     const page = await openSettings()
     press(page.settings(), 'Escape')
     await vi.waitFor(() => expect(page.settings()).toBeNull())

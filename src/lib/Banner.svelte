@@ -60,6 +60,7 @@
 
   let shown = false
   let settingsShown = false
+  let settingsOpener
 
   export let heading = 'GDPR Notice'
   export let description =
@@ -96,22 +97,7 @@
     }
   }
 
-  let userSelections = {}
-
-  function applySelections (available, selections) {
-    return Object.fromEntries(
-      Object.entries(available).map(([ id, choice ]) => {
-        const isSelectable = choice && Object.hasOwn(selections, id)
-        return [ id, isSelectable ? { ...choice, value: selections[id] } : choice ]
-      })
-    )
-  }
-
-  function select (id, value) {
-    userSelections = { ...userSelections, [id]: value }
-  }
-
-  $: choicesMerged = applySelections({ ...choicesDefaults, ...choices }, userSelections)
+  const choicesMerged = Object.assign({}, choicesDefaults, choices)
 
   $: choicesArr = Object.values(choicesMerged).map((item, index) => {
     return Object.assign(
@@ -135,6 +121,11 @@
 
   export function show () {
     shown = true
+  }
+
+  function openSettings (event) {
+    settingsOpener = event.currentTarget
+    settingsShown = true
   }
 
   function showUnlessHidden () {
@@ -193,13 +184,15 @@
 
     for (const t of types) {
       const agreed = chosen[t]
+      if (choicesMerged[t]) {
+        choicesMerged[t].value = agreed
+      }
       dispatch(t, { agreed })
       window.dispatchEvent(
         new CustomEvent(`consent:${t}`, { detail: { agreed } })
       )
     }
 
-    userSelections = { ...userSelections, ...chosen }
     shown = false
   }
 
@@ -260,7 +253,7 @@
         class="cookieConsent__Button"
         part="button button--settings"
         aria-label={settingsLabel}
-        on:click={() => { settingsShown = true } }>
+        on:click={openSettings}>
         {settingsLabel}
       </button>
       {#if canRejectCookies}
@@ -296,7 +289,7 @@
   aria-modal="true"
   aria-label={settingsLabel}
   tabindex="-1"
-  use:modal={() => { settingsShown = false }}
+  use:modal={{ opener: settingsOpener, close: () => { settingsShown = false } }}
   transition:fade>
   <div class="cookieConsentOperations__List" part="operations--list">
     {#each choicesArr as choice (choice.id)}
@@ -311,8 +304,7 @@
             id={`gdpr-check-${choice.id}`}
             part="operations--list-item-input"
             aria-describedby={`gdpr-check-${choice.id}-description`}
-            checked={choicesMerged[choice.id].value}
-            on:change={event => select(choice.id, event.currentTarget.checked)}
+            bind:checked={choicesMerged[choice.id].value}
             disabled={choice.id === 'necessary'}
           />
           <label

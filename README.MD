@@ -184,6 +184,8 @@ const props = {
    * When value is set to true, the option will automatically be checked on load.
    *
    * If you want to hide a category, simply set it to false, e.g. 'marketing: false'
+   *
+   * Choices are read once, when the banner loads. Later changes are ignored.
    **/
   choices: {
       necessary: {
