@@ -5,6 +5,7 @@
       cookieName: { attribute: 'cookie-name' },
       canRejectCookies: { attribute: 'can-reject-cookies', type: 'Boolean' },
       showEditIcon: { attribute: 'show-edit-icon', type: 'Boolean' },
+      hideEditIcon: { attribute: 'hide-edit-icon', type: 'Boolean' },
       acceptAllLabel: { attribute: 'accept-all-label' },
       acceptSelectedLabel: { attribute: 'accept-selected-label' },
       rejectLabel: { attribute: 'reject-label' },
@@ -12,6 +13,7 @@
       closeLabel: { attribute: 'close-label' },
       editLabel: { attribute: 'edit-label' },
       visible: { attribute: 'visible', type: 'Boolean' },
+      hideBanner: { attribute: 'hide-banner', type: 'Boolean' },
       settingsShown: { attribute: 'settings-shown', type: 'Boolean' },
       cookieConfig: { attribute: 'cookie-config', type: 'Object' },
       shown: { attribute: 'shown', type: 'Boolean' },
@@ -24,6 +26,7 @@
   import Cookies from 'js-cookie'
   import uid from 'uid'
   import { validate } from './util.js'
+  import { modal } from './modal.js'
   import { fade } from 'svelte/transition'
   import { onMount, createEventDispatcher } from 'svelte'
 
@@ -35,6 +38,7 @@
   export let cookieName = null
   export let canRejectCookies = false
   export let showEditIcon = true
+  export let hideEditIcon = false
 
   /**
    * @type {string|undefined|null}
@@ -52,9 +56,11 @@
    * @type {boolean|undefined|null}
    */
   export let visible = true
+  export let hideBanner = false
 
   let shown = false
   let settingsShown = false
+  let settingsOpener
 
   export let heading = 'GDPR Notice'
   export let description =
@@ -114,7 +120,18 @@
   $: hasSelectedAllCookieTypes = Object.values(cookieChoices).every(value => value === true)
 
   export function show () {
-    shown = visible
+    shown = true
+  }
+
+  function openSettings (event) {
+    settingsOpener = event.currentTarget
+    settingsShown = true
+  }
+
+  function showUnlessHidden () {
+    if (visible && !hideBanner) {
+      show()
+    }
   }
 
   onMount(async () => {
@@ -124,7 +141,7 @@
 
     const cookie = Cookies.get(cookieName)
     if (!cookie) {
-      show()
+      showUnlessHidden()
       return
     }
 
@@ -143,7 +160,7 @@
       execute(choices)
     } catch (e) {
       removeCookie()
-      show()
+      showUnlessHidden()
     }
   })
 
@@ -190,7 +207,7 @@
   }
 </script>
 
-{#if showEditIcon}
+{#if showEditIcon && !hideEditIcon}
   <button
     class="cookieConsentToggle"
     part="toggle"
@@ -236,7 +253,7 @@
         class="cookieConsent__Button"
         part="button button--settings"
         aria-label={settingsLabel}
-        on:click={() => { settingsShown = true } }>
+        on:click={openSettings}>
         {settingsLabel}
       </button>
       {#if canRejectCookies}
@@ -265,7 +282,15 @@
 {/if}
 
 {#if settingsShown}
-<div class="cookieConsentOperations" part="operations" transition:fade>
+<div
+  class="cookieConsentOperations"
+  part="operations"
+  role="dialog"
+  aria-modal="true"
+  aria-label={settingsLabel}
+  tabindex="-1"
+  use:modal={{ opener: settingsOpener, close: () => { settingsShown = false } }}
+  transition:fade>
   <div class="cookieConsentOperations__List" part="operations--list">
     {#each choicesArr as choice (choice.id)}
       {#if Object.hasOwnProperty.call(choicesMerged, choice.id) && choicesMerged[choice.id]}
@@ -278,6 +303,7 @@
             type="checkbox"
             id={`gdpr-check-${choice.id}`}
             part="operations--list-item-input"
+            aria-describedby={`gdpr-check-${choice.id}-description`}
             bind:checked={choicesMerged[choice.id].value}
             disabled={choice.id === 'necessary'}
           />
@@ -288,6 +314,7 @@
             {choice.label}
           </label>
           <span
+            id={`gdpr-check-${choice.id}-description`}
             class="cookieConsentOperations__ItemLabel"
             part="operations--list-item-description"
           >
