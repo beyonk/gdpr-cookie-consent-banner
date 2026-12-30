@@ -159,7 +159,7 @@
   }
 
   function removeCookie () {
-    Cookies.remove(cookieName, Object.assign({}, defaults, cookieConfig))
+    Cookies.remove(cookieName, Object.assign({}, defaults, cookieConfig, { 'max-age': '0' }))
   }
 
   function execute (chosen) {

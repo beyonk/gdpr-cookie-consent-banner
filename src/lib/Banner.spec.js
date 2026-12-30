@@ -29,6 +29,8 @@ afterEach(() => {
 test.each([
   [ 'a domain and path', { domain: 'example.com', path: '/' }, 'domain=example.com; path=/' ],
   [ 'a path', { path: '/' }, 'path=/' ],
+  [ 'a max-age', { path: '/', 'max-age': '300' }, 'path=/' ],
+  [ 'a capitalised Max-Age', { path: '/', 'Max-Age': '300' }, 'path=/' ],
   [ 'no options', {}, 'path=/' ]
 ])('removes an invalid cookie set with %s', async (_, cookieConfig, attributes) => {
   document.cookie = `test_gdpr=invalid; ${attributes}`
