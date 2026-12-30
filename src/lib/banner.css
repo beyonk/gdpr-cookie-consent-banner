@@ -121,8 +121,7 @@ cookie-consent-banner::part(operations--list-item--disabled),
   color: #999;
 }
 
-cookie-consent-banner::part(operations--list-item--disabled)
-cookie-consent-banner::part(operations--list-item-label)::after,
+cookie-consent-banner::part(operations--list-item-label--disabled)::after,
 .cookieConsentOperations__Item.disabled label::after {
   opacity: 0.3;
 }

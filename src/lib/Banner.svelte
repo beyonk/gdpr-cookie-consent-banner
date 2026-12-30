@@ -284,7 +284,7 @@
           />
           <label
             for={`gdpr-check-${choice.id}`}
-            part={`operations--list-item-label ${choicesMerged[choice.id].value ? 'operations--list-item-label--checked' : ''}`}
+            part={`operations--list-item-label ${choicesMerged[choice.id].value ? 'operations--list-item-label--checked' : ''} ${choice.id === 'necessary' ? 'operations--list-item-label--disabled' : ''}`}
           >
             {choice.label}
           </label>
