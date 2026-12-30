@@ -1,5 +1,8 @@
 import './Banner.svelte'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import Cookies from 'js-cookie'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+const cookieName = 'test_gdpr'
 
 function finishImmediately () {
   const animation = { cancel () {} }
@@ -7,9 +10,9 @@ function finishImmediately () {
   return animation
 }
 
-async function mount (cookieConfig) {
+async function mountBanner (cookieConfig) {
   const element = document.createElement('cookie-consent-banner')
-  element.setAttribute('cookie-name', 'test_gdpr')
+  element.setAttribute('cookie-name', cookieName)
   element.setAttribute('cookie-config', JSON.stringify(cookieConfig))
   document.body.append(element)
   await vi.waitFor(() => expect(element.shadowRoot.querySelector('.cookieConsentWrapper')).not.toBeNull())
@@ -21,20 +24,24 @@ beforeEach(() => {
 
 afterEach(() => {
   document.body.innerHTML = ''
-  document.cookie = 'test_gdpr=; domain=example.com; path=/; max-age=0'
-  document.cookie = 'test_gdpr=; path=/; max-age=0'
   delete Element.prototype.animate
+  Cookies.remove(cookieName, { domain: 'example.com' })
+  Cookies.remove(cookieName)
 })
 
-test.each([
-  [ 'a domain and path', { domain: 'example.com', path: '/' }, 'domain=example.com; path=/' ],
-  [ 'a path', { path: '/' }, 'path=/' ],
-  [ 'a max-age', { path: '/', 'max-age': '300' }, 'path=/' ],
-  [ 'a capitalised Max-Age', { path: '/', 'Max-Age': '300' }, 'path=/' ],
-  [ 'no options', {}, 'path=/' ]
-])('removes an invalid cookie set with %s', async (_, cookieConfig, attributes) => {
-  document.cookie = `test_gdpr=invalid; ${attributes}`
-  expect(document.cookie).toBe('test_gdpr=invalid')
-  await mount(cookieConfig)
-  expect(document.cookie).toBe('')
+describe('when the existing consent cookie is invalid', () => {
+  test.each([
+    { configured: 'no options', cookieConfig: {} },
+    { configured: 'a path', cookieConfig: { path: '/' } },
+    { configured: 'a domain', cookieConfig: { domain: 'example.com', path: '/' } },
+    { configured: 'a max-age', cookieConfig: { path: '/', 'max-age': '300' } },
+    { configured: 'a capitalised Max-Age', cookieConfig: { path: '/', 'Max-Age': '300' } }
+  ])('removes the cookie when cookieConfig has $configured', async ({ cookieConfig }) => {
+    Cookies.set(cookieName, 'not-valid-consent', cookieConfig)
+    expect(Cookies.get(cookieName)).toBe('not-valid-consent')
+
+    await mountBanner(cookieConfig)
+
+    expect(Cookies.get(cookieName)).toBeUndefined()
+  })
 })
