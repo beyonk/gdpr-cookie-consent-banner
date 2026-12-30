@@ -112,6 +112,7 @@ cookie-consent-banner::part(operations--list),
 cookie-consent-banner::part(operations--list-item),
 .cookieConsentOperations__Item {
   display: block;
+  position: relative;
   padding-left: 60px;
   margin-bottom: 20px;
 }
@@ -128,7 +129,29 @@ cookie-consent-banner::part(operations--list-item-label--disabled)::after,
 
 cookie-consent-banner::part(operations--list-item-input),
 .cookieConsentOperations__Item input {
-  display: none;
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 0;
+  width: 40px;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+cookie-consent-banner::part(operations--list-item-input):disabled,
+.cookieConsentOperations__Item input:disabled {
+  cursor: default;
+}
+
+cookie-consent-banner::part(operations--list-item-input):focus-visible,
+.cookieConsentOperations__Item input:focus-visible {
+  outline: 2px solid black;
+  outline-offset: 2px;
 }
 
 cookie-consent-banner::part(operations--list-item-label),

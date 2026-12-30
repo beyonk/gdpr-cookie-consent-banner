@@ -26,8 +26,7 @@ It now works with SvelteKit without any workarounds!
 * Runs opted-in functions on each visit
 * Changing the choices requires the user to opt-in again.
 * Svelte Ready
-* No dependencies
-* Choices expire yearly
+* Choices expire after 400 days
 * Optional CSS (with BEM) to bootstrap your cookie message right away
 * Modifiable labels and messages
 
@@ -92,7 +91,7 @@ Use the custom HTML element `cookie-consent-banner`:
 
 ### Methods
 
-You can re-call the cookie banner from an external link by binding the component instance and calling `show()` on it.
+You can re-call the cookie banner from an external link by binding the component instance and calling `show()` on it. This works even when `hideBanner` is set.
 
 ```svelte
 <GdprBanner bind:this={gdprBanner} cookieName="foo" description="bar" on:analytics={initAnalytics} />
@@ -110,7 +109,28 @@ You can re-call the cookie banner from an external link by binding the component
 
 The defaults are shown below.
 
-When using as a Web Component, use the lower-dash-case version of the attribute name, pass booleans as strings, and object attributes as json strings
+When using as a Web Component, use the lower-dash-case version of the attribute name, and pass object attributes as json strings.
+
+Boolean attributes follow the HTML standard: include the attribute for true, and leave it out for false. Any value counts as true, including `"false"`.
+
+```html
+<!-- edit icon hidden, reject button shown -->
+<cookie-consent-banner cookie-name="foo" hide-edit-icon can-reject-cookies></cookie-consent-banner>
+
+<!-- edit icon shown, no reject button -->
+<cookie-consent-banner cookie-name="foo"></cookie-consent-banner>
+```
+
+#### Deprecated props
+
+These still work, but will be removed in the next major version.
+
+| Deprecated | Use instead |
+| --- | --- |
+| `showEditIcon={false}` | `hideEditIcon` (`hide-edit-icon`) |
+| `visible={false}` | `hideBanner` (`hide-banner`) |
+
+#### Defaults
 
 It is not possible to opt-out of 'necessary' cookies.
 
@@ -122,15 +142,13 @@ const props = {
   cookieName: 'beyonk_gdpr',
 
   /**
-   * Whether to display the banner to the user or not. This can be because you're in an iframe
+   * Hide the banner from the user. This can be because you're in an iframe
    * and there is no room to show it if they haven't already consented, but, if they have already
    * consented, you want to action the "enableAnalytics" and similar handlers if they *have*.
    *
-   * Default is true
-   * 
-   * For Web Components, pass `visible="true"`
+   * For Web Components, add the `hide-banner` attribute
    **/
-  visible: true,
+  hideBanner: false,
 
   /**
    * The cookie configuration, such as domain and path.
@@ -191,9 +209,11 @@ const props = {
   },
 
   /**
-   * Show an icon to edit cookies later, when banner is closed.
+   * Hide the icon used to edit cookies later, when banner is closed.
+   *
+   * For Web Components, add the `hide-edit-icon` attribute
   **/
-  showEditIcon: true,
+  hideEditIcon: false,
 
   /**
    * Show a button to reject all cookies.

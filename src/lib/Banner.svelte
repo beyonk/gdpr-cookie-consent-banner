@@ -1,3 +1,7 @@
+<script module>
+  import { warnOnFalseStrings } from './boolean-attributes.js'
+</script>
+
 <svelte:options
   customElement={{
     tag: 'cookie-consent-banner',
@@ -5,6 +9,7 @@
       cookieName: { attribute: 'cookie-name' },
       canRejectCookies: { attribute: 'can-reject-cookies', type: 'Boolean' },
       showEditIcon: { attribute: 'show-edit-icon', type: 'Boolean' },
+      hideEditIcon: { attribute: 'hide-edit-icon', type: 'Boolean' },
       acceptAllLabel: { attribute: 'accept-all-label' },
       acceptSelectedLabel: { attribute: 'accept-selected-label' },
       rejectLabel: { attribute: 'reject-label' },
@@ -12,11 +17,13 @@
       closeLabel: { attribute: 'close-label' },
       editLabel: { attribute: 'edit-label' },
       visible: { attribute: 'visible', type: 'Boolean' },
+      hideBanner: { attribute: 'hide-banner', type: 'Boolean' },
       settingsShown: { attribute: 'settings-shown', type: 'Boolean' },
       cookieConfig: { attribute: 'cookie-config', type: 'Object' },
       shown: { attribute: 'shown', type: 'Boolean' },
       choices: { attribute: 'choices', type: 'Object' }
-    }
+    },
+    extend: warnOnFalseStrings
   }}
 />
 
@@ -24,6 +31,7 @@
   import Cookies from 'js-cookie'
   import uid from 'uid'
   import { validate } from './util.js'
+  import { modal } from './modal.js'
   import { fade } from 'svelte/transition'
   import { onMount, createEventDispatcher } from 'svelte'
 
@@ -35,6 +43,7 @@
   export let cookieName = null
   export let canRejectCookies = false
   export let showEditIcon = true
+  export let hideEditIcon = false
 
   /**
    * @type {string|undefined|null}
@@ -52,6 +61,7 @@
    * @type {boolean|undefined|null}
    */
   export let visible = true
+  export let hideBanner = false
 
   let shown = false
   let settingsShown = false
@@ -91,7 +101,22 @@
     }
   }
 
-  const choicesMerged = Object.assign({}, choicesDefaults, choices)
+  let userSelections = {}
+
+  function applySelections (available, selections) {
+    return Object.fromEntries(
+      Object.entries(available).map(([ id, choice ]) => {
+        const isSelectable = choice && Object.hasOwn(selections, id)
+        return [ id, isSelectable ? { ...choice, value: selections[id] } : choice ]
+      })
+    )
+  }
+
+  function select (id, value) {
+    userSelections = { ...userSelections, [id]: value }
+  }
+
+  $: choicesMerged = applySelections({ ...choicesDefaults, ...choices }, userSelections)
 
   $: choicesArr = Object.values(choicesMerged).map((item, index) => {
     return Object.assign(
@@ -114,7 +139,13 @@
   $: hasSelectedAllCookieTypes = Object.values(cookieChoices).every(value => value === true)
 
   export function show () {
-    shown = visible
+    shown = true
+  }
+
+  function showUnlessHidden () {
+    if (visible && !hideBanner) {
+      show()
+    }
   }
 
   onMount(async () => {
@@ -124,7 +155,7 @@
 
     const cookie = Cookies.get(cookieName)
     if (!cookie) {
-      show()
+      showUnlessHidden()
       return
     }
 
@@ -143,7 +174,7 @@
       execute(choices)
     } catch (e) {
       removeCookie()
-      show()
+      showUnlessHidden()
     }
   })
 
@@ -167,15 +198,13 @@
 
     for (const t of types) {
       const agreed = chosen[t]
-      if (choicesMerged[t]) {
-        choicesMerged[t].value = agreed
-      }
       dispatch(t, { agreed })
       window.dispatchEvent(
         new CustomEvent(`consent:${t}`, { detail: { agreed } })
       )
     }
 
+    userSelections = { ...userSelections, ...chosen }
     shown = false
   }
 
@@ -190,7 +219,7 @@
   }
 </script>
 
-{#if showEditIcon}
+{#if showEditIcon && !hideEditIcon}
   <button
     class="cookieConsentToggle"
     part="toggle"
@@ -265,7 +294,15 @@
 {/if}
 
 {#if settingsShown}
-<div class="cookieConsentOperations" part="operations" transition:fade>
+<div
+  class="cookieConsentOperations"
+  part="operations"
+  role="dialog"
+  aria-modal="true"
+  aria-label={settingsLabel}
+  tabindex="-1"
+  use:modal={() => { settingsShown = false }}
+  transition:fade>
   <div class="cookieConsentOperations__List" part="operations--list">
     {#each choicesArr as choice (choice.id)}
       {#if Object.hasOwnProperty.call(choicesMerged, choice.id) && choicesMerged[choice.id]}
@@ -278,7 +315,9 @@
             type="checkbox"
             id={`gdpr-check-${choice.id}`}
             part="operations--list-item-input"
-            bind:checked={choicesMerged[choice.id].value}
+            aria-describedby={`gdpr-check-${choice.id}-description`}
+            checked={choicesMerged[choice.id].value}
+            on:change={event => select(choice.id, event.currentTarget.checked)}
             disabled={choice.id === 'necessary'}
           />
           <label
@@ -288,6 +327,7 @@
             {choice.label}
           </label>
           <span
+            id={`gdpr-check-${choice.id}-description`}
             class="cookieConsentOperations__ItemLabel"
             part="operations--list-item-description"
           >
