@@ -7,5 +7,12 @@ export default defineConfig({
     allowedHosts: [
       'beyonk.build'
     ]
+  },
+  resolve: process.env.VITEST ? { conditions: [ 'browser' ] } : undefined,
+  test: {
+    environment: 'jsdom',
+    environmentOptions: {
+      jsdom: { url: 'https://shop.example.com' }
+    }
   }
 })
