@@ -41,13 +41,14 @@
   },
   "devDependencies": {
     "@beyonk/eslint-config": "^10.1.1",
-    "@sveltejs/kit": "^2.20.7",
+    "@sveltejs/kit": "^2.70.4",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "eslint": "^9.23.0",
-    "pkg-pr-new": "^0.0.88",
+    "eslint": "^9.39.5",
+    "jsdom": "^31.3.0",
+    "pkg-pr-new": "^0.0.96",
     "svelte": "^5.25.3",
-    "vite": "^6.3.3",
-    "vitest": "^3.1.2"
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
   },
   "type": "module",
   "keywords": [
@@ -62,9 +63,9 @@
     "vanilla",
     "beyonk"
   ],
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.31.0",
   "dependencies": {
-    "js-cookie": "^3.0.5",
+    "js-cookie": "^3.0.8",
     "uid": "1"
   },
   "devEngines": {
