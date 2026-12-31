@@ -40,10 +40,10 @@
     "./package.json": "./package.json"
   },
   "devDependencies": {
-    "@beyonk/eslint-config": "^10.1.1",
+    "@beyonk/eslint-config": "https://pkg.pr.new/@beyonk/eslint-config@f86cf01",
     "@sveltejs/kit": "^2.70.4",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "jsdom": "^31.3.0",
     "pkg-pr-new": "^0.0.96",
     "svelte": "^5.25.3",
